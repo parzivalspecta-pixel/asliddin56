@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Talaba AI Yordamchi Platformasi</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --line: #dce3ef;
+      --text: #1b2a4a;
+      --muted: #5f6f90;
+      --primary: #2f6fed;
+      --success: #0d9f6e;
+      --warning: #d7921e;
+      --danger: #d03939;
+      --shadow: 0 6px 20px rgba(31, 52, 97, 0.08);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #13213f;
+      color: #e6edff;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      color: #b9c6ec;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .menu-btn {
+      border: 1px solid #2a3c6b;
+      background: transparent;
+      color: #e6edff;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .menu-btn:hover,
+    .menu-btn.active {
+      background: #274487;
+      border-color: #4f74c8;
+    }
+
+    .main {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .badge {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #e8efff;
+      color: #2c4f9e;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 10px;
+    }
+
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-12 { grid-column: span 12; }
+
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cfd9ec;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #fff;
+      color: #1a2a45;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .row > div { grid-column: span 12; }
+
+    .half > div { grid-column: span 6; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-light { background: #eef3ff; color: #2c4f9e; }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+    }
+
+    .item {
+      border: 1px solid #d9e2f4;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fbfdff;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .item-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .chip {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .chip.pending { background: #fff4db; color: #9c6500; }
+    .chip.approved { background: #e1faed; color: #077a50; }
+    .chip.rejected { background: #ffe5e5; color: #a82424; }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow: auto;
+      border: 1px solid #dce4f4;
+      border-radius: 10px;
+      padding: 10px;
+      background: #f9fbff;
+    }
+
+    .message {
+      max-width: 88%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    .bot { background: #e8efff; align-self: flex-start; }
+    .user { background: #2f6fed; color: #fff; align-self: flex-end; }
+
+    .hidden { display: none; }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px dashed #d8e2f3;
+      font-size: 14px;
+    }
+
+    .stat:last-child { border-bottom: none; }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .brand, .sub { width: 100%; }
+      .col-8, .col-4, .col-6, .col-12 { grid-column: span 12; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">Talaba AI Assistant</div>
+      <div class="sub">NotebookLM uslubidagi soddalashtirilgan Uzbek platforma</div>
+      <button class="menu-btn active" data-panel="studentPanel">Talaba paneli</button>
+      <button class="menu-btn" data-panel="adminPanel">Admin panel</button>
+      <button class="menu-btn" data-panel="newsPanel">Yangiliklar</button>
+      <button class="menu-btn" data-panel="documentsPanel">Hujjatlar</button>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h1>AI yordamchi, monitoring va boshqaruv</h1>
+        <span class="badge" id="dbStatus">DB ulanish: hali ulanmagan (faqat shu qismi qoldi)</span>
+      </div>
+
+      <section id="studentPanel" class="panel">
+        <div class="grid">
+          <div class="card col-8">
+            <h2>AI suhbat (ingliz/rus/ko'nikma)</h2>
+            <p class="muted">AI asosiy mavzularda savol-javob qiladi, nimalarni o'rganganingizni so'raydi va keyingi qadam tavsiya qiladi.</p>
+            <div id="chatBox" class="chat-box"></div>
+            <div class="row half" style="margin-top:10px;">
+              <div>
+                <select id="chatTopic">
+                  <option value="Ingliz tili">Ingliz tili</option>
+                  <option value="Rus tili">Rus tili</option>
+                  <option value="Dasturlash">Dasturlash</option>
+                  <option value="Soft skill">Soft skill</option>
+                </select>
+              </div>
+              <div>
+                <input id="chatInput" placeholder="Masalan: Men bugun Present Perfect o'rgandim" />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="sendMessageBtn">Yuborish</button>
+          </div>
+
+          <div class="card col-4">
+            <h2>Talaba natijalari</h2>
+            <div id="statsList"></div>
+          </div>
+
+          <div class="card col-6">
+            <h3>Maqsad qo'yish</h3>
+            <div class="row">
+              <div><input id="goalText" placeholder="Maqsad: IELTS speaking 6.5 ga chiqish" /></div>
+            </div>
+            <div class="row half">
+              <div><input type="date" id="goalDeadline" /></div>
+              <div>
+                <select id="goalPriority">
+                  <option value="Yuqori">Yuqori</option>
+                  <option value="O'rta">O'rta</option>
+                  <option value="Past">Past</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-success" id="addGoalBtn">Maqsad qo'shish</button>
+            <div class="list" id="goalList" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card col-6">
+            <h3>Natijani taxmin qilish (AI baholash)</h3>
+            <p class="muted">Joriy progressga qarab keyingi oy ehtimoliy natija hisoblanadi.</p>
+            <div class="row">
+              <div><input type="number" id="weeklyHours" placeholder="Haftalik o'qish soati (masalan: 10)" /></div>
+            </div>
+            <div class="row">
+              <div><input type="number" id="taskCompletion" placeholder="Topshiriq bajarish foizi (0-100)" /></div>
+            </div>
+            <button class="btn btn-warning" id="predictBtn">Taxminni chiqarish</button>
+            <div class="item" style="margin-top:10px;" id="predictionResult">Natija shu yerda chiqadi...</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="adminPanel" class="panel hidden">
+        <div class="grid">
+          <div class="card col-6">
+            <h2>Stipendiya deadline boshqaruvi</h2>
+            <div class="row">
+              <div><input id="stipendName" placeholder="Stipendiya nomi" /></div>
+            </div>
+            <div class="row half">
+              <div><input type="date" id="stipendDeadline" /></div>
+              <div><input id="stipendDescription" placeholder="Qisqacha talablar" /></div>
+            </div>
+            <button class="btn btn-primary" id="addStipendBtn">Deadline qo'shish</button>
+            <div id="stipendList" class="list" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card col-6">
+            <h2>Yangilik yuklash</h2>
+            <div class="row">
+              <div><input id="newsTitle" placeholder="Yangilik sarlavhasi" /></div>
+            </div>
+            <div class="row">
+              <div><textarea id="newsContent" placeholder="Yangilik matni"></textarea></div>
+            </div>
+            <button class="btn btn-success" id="addNewsBtn">Yangilikni joylash</button>
+            <div id="adminNewsList" class="list" style="margin-top:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="newsPanel" class="panel hidden">
+        <div class="card col-12">
+          <h2>Barcha yangiliklar</h2>
+          <p class="muted">Admin joylagan yangiliklar talabalar uchun shu yerda ko'rinadi.</p>
+          <div id="publicNewsList" class="list"></div>
+        </div>
+      </section>
+
+      <section id="documentsPanel" class="panel hidden">
+        <div class="grid">
+          <div class="card col-6">
+            <h2>Talaba hujjat yuborishi</h2>
+            <div class="row">
+              <div><input id="docStudentName" placeholder="Talaba F.I.SH" /></div>
+            </div>
+            <div class="row">
+              <div><input id="docType" placeholder="Hujjat turi (passport, sertifikat...)" /></div>
+            </div>
+            <div class="row">
+              <div><textarea id="docNote" placeholder="Izoh yoki havola"></textarea></div>
+            </div>
+            <button class="btn btn-primary" id="submitDocBtn">Hujjat yuborish</button>
+          </div>
+
+          <div class="card col-6">
+            <h2>Admin tekshiruvi</h2>
+            <p class="muted">Hujjatlarni ko'rish, tasdiqlash yoki rad etish.</p>
+            <div id="docList" class="list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ===========================
+    // DATAMODEL (hozircha localStorage)
+    // ===========================
+    const DB = {
+      goals: [],
+      learningLogs: [],
+      stipends: [],
+      news: [],
+      documents: []
+    };
+
+    function saveLocal() {
+      localStorage.setItem("talaba_ai_data", JSON.stringify(DB));
+    }
+
+    function loadLocal() {
+      const raw = localStorage.getItem("talaba_ai_data");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        DB.goals = parsed.goals || [];
+        DB.learningLogs = parsed.learningLogs || [];
+        DB.stipends = parsed.stipends || [];
+        DB.news = parsed.news || [];
+        DB.documents = parsed.documents || [];
+      } catch (error) {
+        console.error("Local data parse xatosi:", error);
+      }
+    }
+
+    // ===========================
+    // DATABASE ULANISH JOYI
+    // Faqat shu qismni siz DB ga ulaysiz.
+    // ===========================
+    async function connectDatabase() {
+      // TODO:
+      // 1) Backend endpoint URL qo'shing
+      // 2) API token/auth qo'shing
+      // 3) load/save funksiyalarni real DB CRUD bilan almashtiring
+      // Hozircha demo uchun false qaytadi.
+      return false;
+    }
+
+    // ===========================
+    // UTIL
+    // ===========================
+    function byId(id) {
+      return document.getElementById(id);
+    }
+
+    function formatDate(dateString) {
+      if (!dateString) return "-";
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return "-";
+      return date.toLocaleDateString("uz-UZ", { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function safeText(text) {
+      return String(text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // ===========================
+    // PANEL NAVIGATION
+    // ===========================
+    const menuButtons = Array.from(document.querySelectorAll(".menu-btn"));
+    const panels = Array.from(document.querySelectorAll(".panel"));
+
+    menuButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        menuButtons.forEach((b) => b.classList.remove("active"));
+        button.classList.add("active");
+
+        const target = button.dataset.panel;
+        panels.forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== target);
+        });
+      });
+    });
+
+    // ===========================
+    // CHAT / AI LOGIC
+    // ===========================
+    const chatBox = byId("chatBox");
+
+    function pushMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = `message ${role}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function buildAiResponse(topic, userText) {
+      const text = userText.toLowerCase();
+      let feedback = "Yaxshi, davom eting.";
+
+      if (text.includes("o'rgandim") || text.includes("o'rgandim")) {
+        feedback = "Zo'r! O'rgangan mavzuni mustahkamlash uchun 3 ta misol yozing.";
+      } else if (text.includes("qiyin") || text.includes("tushunmadim")) {
+        feedback = "Bu normal holat. Keling, mavzuni kichik qadamlarga bo'lib olamiz.";
+      } else if (text.length < 12) {
+        feedback = "Iltimos, bugun aynan nimani o'rganganingizni batafsilroq yozing.";
+      }
+
+      const checkQuestionMap = {
+        "Ingliz tili": "Bugun ingliz tilida nechta yangi so'z o'rgandingiz?",
+        "Rus tili": "Bugun rus tilida qaysi grammatik qoidani ishlatdingiz?",
+        "Dasturlash": "Bugun yozgan kodingizda qaysi yangi konseptni qo'lladingiz?",
+        "Soft skill": "Bugun muloqot yoki taqdimot bo'yicha qanday mashq qildingiz?"
+      };
+
+      const checkQuestion = checkQuestionMap[topic] || "Bugun nimalarni o'rgandingiz?";
+      return `${feedback}\n${checkQuestion}`;
+    }
+
+    byId("sendMessageBtn").addEventListener("click", () => {
+      const topic = byId("chatTopic").value;
+      const message = byId("chatInput").value.trim();
+      if (!message) return;
+
+      pushMessage("user", `[${topic}] ${message}`);
+
+      DB.learningLogs.push({
+        topic,
+        message,
+        createdAt: new Date().toISOString()
+      });
+
+      const response = buildAiResponse(topic, message);
+      pushMessage("bot", response);
+
+      byId("chatInput").value = "";
+      saveLocal();
+      renderStats();
+    });
+
+    // ===========================
+    // GOALS
+    // ===========================
+    byId("addGoalBtn").addEventListener("click", () => {
+      const text = byId("goalText").value.trim();
+      const deadline = byId("goalDeadline").value;
+      const priority = byId("goalPriority").value;
+
+      if (!text) return;
+
+      DB.goals.push({
+        id: Date.now(),
+        text,
+        deadline,
+        priority,
+        status: "active"
+      });
+
+      byId("goalText").value = "";
+      byId("goalDeadline").value = "";
+      byId("goalPriority").value = "Yuqori";
+
+      saveLocal();
+      renderGoals();
+      renderStats();
+    });
+
+    function renderGoals() {
+      const wrap = byId("goalList");
+      wrap.innerHTML = "";
+      DB.goals.forEach((goal) => {
+        const div = document.createElement("div");
+        div.className = "item";
+        div.innerHTML = `
+          <div class="item-head">
+            <p class="item-title">${safeText(goal.text)}</p>
+            <span class="chip pending">${safeText(goal.priority)}</span>
+          </div>
+          <div class="muted">Deadline: ${formatDate(goal.deadline)}</div>
+        `;
+        wrap.appendChild(div);
+      });
+    }
+
+    // ===========================
+    // PREDICTION
+    // ===========================
+    byId("predictBtn").addEventListener("click", () => {
+      const hours = Number(byId("weeklyHours").value || 0);
+      const completion = Number(byId("taskCompletion").value || 0);
+
+      if (hours <= 0 || completion < 0) {
+        byId("predictionResult").textContent = "Iltimos, to'g'ri qiymat kiriting.";
+        return;
+      }
+
+      const normalizedCompletion = Math.min(100, completion);
+      const score = (hours * 4) + (normalizedCompletion * 0.6);
+
+      let level = "Barqaror o'sish";
+      if (score >= 120) level = "Yuqori natija ehtimoli";
+      else if (score < 70) level = "Qo'shimcha kuchaytirish kerak";
+
+      byId("predictionResult").textContent = `Taxmin: ${level}. Keyingi oyda progress taxminiy ko'rsatkichi: ${Math.round(score)} ball.`;
+    });
+
+    // ===========================
+    // STIPEND ADMIN
+    // ===========================
+    byId("addStipendBtn").addEventListener("click", () => {
+      const name = byId("stipendName").value.trim();
+      const deadline = byId("stipendDeadline").value;
+      const description = byId("stipendDescription").value.trim();
+
+      if (!name || !deadline) return;
+
+      DB.stipends.push({
+        id: Date.now(),
+        name,
+        deadline,
+        description,
+        createdAt: new Date().toISOString()
+      });
+
+      byId("stipendName").value = "";
+      byId("stipendDeadline").value = "";
+      byId("stipendDescription").value = "";
+
+      saveLocal();
+      renderStipends();
+    });
+
+    function renderStipends() {
+      const wrap = byId("stipendList");
+      wrap.innerHTML = "";
+
+      DB.stipends
+        .sort((a, b) => new Date(a.deadline) - new Date(b.deadline))
+        .forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="item-head">
+              <p class="item-title">${safeText(item.name)}</p>
+              <span class="chip pending">${formatDate(item.deadline)}</span>
+            </div>
+            <div class="muted">${safeText(item.description || "Talablar kiritilmagan")}</div>
+          `;
+          wrap.appendChild(div);
+        });
+    }
+
+    // ===========================
+    // NEWS ADMIN + PUBLIC
+    // ===========================
+    byId("addNewsBtn").addEventListener("click", () => {
+      const title = byId("newsTitle").value.trim();
+      const content = byId("newsContent").value.trim();
+      if (!title || !content) return;
+
+      DB.news.unshift({
+        id: Date.now(),
+        title,
+        content,
+        createdAt: new Date().toISOString()
+      });
+
+      byId("newsTitle").value = "";
+      byId("newsContent").value = "";
+
+      saveLocal();
+      renderNews();
+    });
+
+    function renderNews() {
+      const adminWrap = byId("adminNewsList");
+      const publicWrap = byId("publicNewsList");
+      adminWrap.innerHTML = "";
+      publicWrap.innerHTML = "";
+
+      DB.news.forEach((item) => {
+        const html = `
+          <div class="item-head">
+            <p class="item-title">${safeText(item.title)}</p>
+            <span class="chip pending">${formatDate(item.createdAt)}</span>
+          </div>
+          <div>${safeText(item.content)}</div>
+        `;
+
+        const div1 = document.createElement("div");
+        div1.className = "item";
+        div1.innerHTML = html;
+
+        const div2 = document.createElement("div");
+        div2.className = "item";
+        div2.innerHTML = html;
+
+        adminWrap.appendChild(div1);
+        publicWrap.appendChild(div2);
+      });
+    }
+
+    // ===========================
+    // DOCUMENTS + VERIFY / REJECT
+    // ===========================
+    byId("submitDocBtn").addEventListener("click", () => {
+      const studentName = byId("docStudentName").value.trim();
+      const docType = byId("docType").value.trim();
+      const note = byId("docNote").value.trim();
+
+      if (!studentName || !docType) return;
+
+      DB.documents.unshift({
+        id: Date.now(),
+        studentName,
+        docType,
+        note,
+        status: "pending",
+        createdAt: new Date().toISOString()
+      });
+
+      byId("docStudentName").value = "";
+      byId("docType").value = "";
+      byId("docNote").value = "";
+
+      saveLocal();
+      renderDocuments();
+    });
+
+    function updateDocumentStatus(id, status) {
+      const doc = DB.documents.find((d) => d.id === id);
+      if (!doc) return;
+      doc.status = status;
+      doc.reviewedAt = new Date().toISOString();
+      saveLocal();
+      renderDocuments();
+    }
+
+    function renderDocuments() {
+      const wrap = byId("docList");
+      wrap.innerHTML = "";
+
+      DB.documents.forEach((doc) => {
+        const div = document.createElement("div");
+        div.className = "item";
+
+        const statusClass = doc.status === "approved"
+          ? "approved"
+          : doc.status === "rejected"
+            ? "rejected"
+            : "pending";
+
+        div.innerHTML = `
+          <div class="item-head">
+            <p class="item-title">${safeText(doc.studentName)} - ${safeText(doc.docType)}</p>
+            <span class="chip ${statusClass}">${safeText(doc.status)}</span>
+          </div>
+          <div class="muted">Yuborilgan sana: ${formatDate(doc.createdAt)}</div>
+          <div>${safeText(doc.note || "Izoh qoldirilmagan")}</div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn btn-success" data-action="approve" data-id="${doc.id}">Tasdiqlash</button>
+            <button class="btn btn-danger" data-action="reject" data-id="${doc.id}">Rad etish</button>
+          </div>
+        `;
+
+        wrap.appendChild(div);
+      });
+
+      wrap.querySelectorAll("button[data-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const id = Number(button.dataset.id);
+          const action = button.dataset.action;
+          if (action === "approve") updateDocumentStatus(id, "approved");
+          if (action === "reject") updateDocumentStatus(id, "rejected");
+        });
+      });
+    }
+
+    // ===========================
+    // STATS
+    // ===========================
+    function renderStats() {
+      const totalLogs = DB.learningLogs.length;
+      const totalGoals = DB.goals.length;
+      const totalDocs = DB.documents.length;
+      const approvedDocs = DB.documents.filter((d) => d.status === "approved").length;
+
+      const topicCounts = DB.learningLogs.reduce((acc, log) => {
+        acc[log.topic] = (acc[log.topic] || 0) + 1;
+        return acc;
+      }, {});
+
+      const mainTopic = Object.entries(topicCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
+
+      byId("statsList").innerHTML = `
+        <div class="stat"><span>Jami o'quv loglari</span><strong>${totalLogs}</strong></div>
+        <div class="stat"><span>Jami maqsadlar</span><strong>${totalGoals}</strong></div>
+        <div class="stat"><span>Top mavzu</span><strong>${safeText(mainTopic)}</strong></div>
+        <div class="stat"><span>Yuborilgan hujjatlar</span><strong>${totalDocs}</strong></div>
+        <div class="stat"><span>Tasdiqlangan hujjatlar</span><strong>${approvedDocs}</strong></div>
+      `;
+    }
+
+    // ===========================
+    // INIT
+    // ===========================
+    async function init() {
+      const connected = await connectDatabase();
+      byId("dbStatus").textContent = connected
+        ? "DB ulanish: ulandi"
+        : "DB ulanish: hali ulanmagan (faqat shu qismi qoldi)";
+
+      loadLocal();
+      renderGoals();
+      renderStipends();
+      renderNews();
+      renderDocuments();
+      renderStats();
+
+      pushMessage("bot", "Salom! Men sizning AI yordamchingizman. Bugun qaysi mavzuda o'rgandingiz?");
+    }
+
+    init();
+  </script>
+</body>
+</html>
